@@ -2,7 +2,6 @@
 (doom! :input
 
        :completion
-       company
        vertico
 
        :ui
@@ -12,17 +11,13 @@
        modeline
        ophints
        (popup +defaults)
-       treemacs
-       vc-gutter
        vi-tilde-fringe
        window-select
        workspaces
 
        :editor
        (evil +everywhere)
-       file-templates
        fold
-       snippets
 
        :emacs
        dired
@@ -32,34 +27,20 @@
        vc
 
        :term
-       eshell
-       vterm
 
        :checkers
-       syntax
 
        :tools
-       direnv
-       (eval +overlay)
        lookup
-       lsp
-       magit
-       tree-sitter
 
        :os
        macos
        tty
 
        :lang
-       data
        emacs-lisp
-       json
-       javascript
        markdown
-       nix
        (org +dragndrop +pandoc +pretty +roam)
-       sh
-       web
 
        :config
        (default +bindings +smartparens))

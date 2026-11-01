@@ -9,7 +9,6 @@
         pkgs.llm
         pkgs.codex
         pkgs.tokei
-        pkgs.cloc
         pkgs.hyperfine
         pkgs.watchexec
         pkgs.just
@@ -21,7 +20,6 @@
         pkgs.pnpm
         pkgs.bun
         pkgs.uv
-        pkgs.fnm
         pkgs.cmake
         pkgs.gnumake
         pkgs.ninja

@@ -8,8 +8,7 @@
       display-line-numbers-type 'relative
       shell-file-name (executable-find "bash"))
 
-(setq-default vterm-shell (getenv "SHELL")
-              explicit-shell-file-name (getenv "SHELL"))
+(setq-default explicit-shell-file-name (getenv "SHELL"))
 
 (after! doom-themes
   (custom-set-faces!

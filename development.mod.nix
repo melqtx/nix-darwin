@@ -20,10 +20,25 @@ in
       default = config.flake.templates.university;
     };
 
-  perSystem = { pkgs, ... }: {
-    devShells = (mapAttrs (_: path: import (path + /shell.nix) { inherit pkgs; }) environments) // {
-      default = import ./templates/university/shell.nix { inherit pkgs; };
-      stack = import ./templates/university/shell.nix { inherit pkgs; };
+  perSystem =
+    { pkgs, ... }:
+    {
+      devShells = (mapAttrs (_: path: import (path + /shell.nix) { inherit pkgs; }) environments) // {
+        default = import ./templates/university/shell.nix { inherit pkgs; };
+        stack = import ./templates/university/shell.nix { inherit pkgs; };
+        haskell = pkgs.mkShell {
+          packages = [
+            pkgs.ghc
+            pkgs.cabal-install
+            pkgs.haskell-language-server
+            pkgs.haskellPackages.fourmolu
+          ];
+        };
+        lean = pkgs.mkShell {
+          packages = [
+            pkgs.lean4
+          ];
+        };
+      };
     };
-  };
 }

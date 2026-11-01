@@ -1,3 +1,20 @@
 {
-  "ignore_dirs": [".direnv", "node_modules", "target", "result"]
+  "ignore_dirs": [
+    ".direnv",
+    ".git",
+    ".gradle",
+    ".jj",
+    ".lake",
+    ".next",
+    ".nx",
+    ".venv",
+    ".zig-cache",
+    "__pycache__",
+    "build",
+    "dist-newstyle",
+    "node_modules",
+    "result",
+    "target",
+    "zig-out"
+  ]
 }

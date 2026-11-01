@@ -20,11 +20,11 @@ in
       config.flake.darwinModules.helium
       config.flake.darwinModules.zen
       config.flake.darwinModules.homebrew
+      config.flake.darwinModules.nix-gc
       config.flake.darwinModules.obs
       config.flake.darwinModules.rex
       config.flake.darwinModules.zed
       config.flake.darwinModules.hammerspoon
-      config.flake.darwinModules.vesktop
       config.flake.darwinModules.claude-code
       config.flake.darwinModules.packages
 

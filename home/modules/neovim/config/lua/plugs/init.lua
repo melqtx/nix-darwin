@@ -100,36 +100,6 @@ lazy.setup({
       require("plugs.ui.gitsigns")
     end,
   },
-  {
-    "mason-org/mason.nvim",
-    enabled = false,
-    event = "VeryLazy",
-    dependencies = {
-      "mason-org/mason-lspconfig.nvim",
-      "WhoIsSethDaniel/mason-tool-installer.nvim",
-    },
-    cmd = {
-      "MasonInstall",
-      "MasonUninstall",
-      "Mason",
-      "MasonUninstallAll",
-      "MasonLog",
-    },
-    lazy = true,
-    config = function()
-      require("plugs.lsp.mason")
-    end,
-  },
-  {
-    "neovim/nvim-lspconfig",
-    enabled = false,
-    event = { "BufReadPost", "BufNewFile" },
-    lazy = true,
-    cmd = { "LspInfo", "LspInstall", "LspUninstall", "LspStart" },
-    config = function()
-      require("plugs.lsp.lspconfig")
-    end,
-  },
 
   -- load luasnips + cmp related in insert mode only
   {
@@ -177,15 +147,6 @@ lazy.setup({
     end,
   },
   {
-    "kevinhwang91/nvim-ufo",
-    enabled = false,
-    event = "BufReadPost",
-    dependencies = { "kevinhwang91/promise-async" },
-    config = function()
-      require("plugs.util.ufo")
-    end,
-  },
-  {
     "nvim-telescope/telescope-ui-select.nvim",
     lazy = true,
   },
@@ -216,14 +177,6 @@ lazy.setup({
   {
     "wuelnerdotexe/vim-astro",
     ft = "astro",
-  },
-  {
-    "pmizio/typescript-tools.nvim",
-    enabled = false,
-    dependencies = { "nvim-lua/plenary.nvim", "neovim/nvim-lspconfig" },
-    opts = {},
-    event = "BufRead",
-    ft = { "ts", "astro", "tsx", "jsx", "js", "vue" },
   },
   {
     "prisma/vim-prisma",
@@ -295,8 +248,6 @@ lazy.setup({
         "vimballPlugin",
         "zip",
         "zipPlugin",
-        "logipat",
-        "matchit",
         "tutor",
         "rplugin",
         "syntax",

@@ -2,6 +2,7 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,23 @@ import tempfile
 
 def run(args, **kwargs):
     return subprocess.run(args, check=True, text=True, **kwargs)
+
+
+def compute_stamp(source_dir, lockfile_path, nvim_bin):
+    digest = hashlib.sha256()
+    for label, path in [
+        ("plugins.json", source_dir / "plugins.json"),
+        ("lazy-lock.json", lockfile_path),
+        ("parsers.json", source_dir / "parsers.json"),
+    ]:
+        digest.update(label.encode())
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    version = run([nvim_bin, "--version"], capture_output=True).stdout
+    digest.update(b"nvim-version\0")
+    digest.update(version.encode())
+    return digest.hexdigest()
 
 
 def ensure_remote_head(target, revision, branch):
@@ -62,9 +80,12 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--source", type=Path, required=True)
 parser.add_argument("--nvim", required=True)
 parser.add_argument("--update", action="store_true")
+parser.add_argument("--if-changed", action="store_true")
 args = parser.parse_args()
 app = os.environ.get("NVIM_APPNAME", "nvim")
 data = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / app
+state_home = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state"))
+stamp_path = state_home / "dots/nvim-setup.stamp"
 plugin_root = data / "lazy"
 source = args.source.resolve()
 lockfile = source / "config/lazy-lock.json"
@@ -77,6 +98,16 @@ locks = json.loads(lockfile.read_text())
 plugins = json.loads((source / "plugins.json").read_text())
 if not plugins.keys() <= locks.keys():
     sys.exit("A plugin is missing its lockfile entry")
+expected_stamp = None if args.update else compute_stamp(source, lockfile, args.nvim)
+if (
+    args.if_changed
+    and not args.update
+    and stamp_path.is_file()
+    and stamp_path.read_text().strip() == expected_stamp
+    and all((plugin_root / name / ".git").exists() for name in plugins)
+):
+    print("Neovim setup unchanged; skipping restore (run nvim-setup to force).")
+    sys.exit(0)
 with ThreadPoolExecutor(max_workers=4) as pool:
     list(pool.map(restore_plugin, plugins.items()))
 environment = dict(os.environ, DOTS_NVIM_PARSERS=str(source / "parsers.json"))
@@ -97,6 +128,10 @@ for script in ["restore.lua", "verify.lua"]:
         [args.nvim, "--headless", "+lua vim.api.nvim_create_autocmd('VimEnter', {once=true, callback=function() vim.schedule(function() dofile(vim.env.DOTS_NVIM_RESTORE) end) end})"],
         env=dict(environment, DOTS_NVIM_RESTORE=str(source / script)),
     )
+if expected_stamp is None:
+    expected_stamp = compute_stamp(source, lockfile, args.nvim)
+stamp_path.parent.mkdir(parents=True, exist_ok=True)
+stamp_path.write_text(f"{expected_stamp}\n")
 print("Neovim restore complete. Plugin commits and parser revisions come from dots.")
 if args.update:
     print("Review the lockfile change, then rebuild to activate the new pins.")

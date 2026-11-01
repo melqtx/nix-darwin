@@ -65,7 +65,9 @@ in
     in
     {
       home.packages = [ rex ];
-      xdg.configFile."rex/init.lua".source = ./rex/init.lua;
+      # Leaf changes init.lua as documents open/close. Keep only the bindings
+      # immutable; the entrypoint and Leaf's marked plugin block stay writable.
+      xdg.configFile."rex/bindings.lua".source = ./rex/init.lua;
       programs.fish.interactiveShellInit = lib.mkAfter /* fish */ ''
         if set -q REX_BIN_DIR; and test -d "$REX_BIN_DIR"
           fish_add_path --path --prepend --move "$REX_BIN_DIR"
@@ -76,11 +78,23 @@ in
           $env.PATH = ($env.PATH | prepend $env.REX_BIN_DIR | uniq)
         }
       '';
-      home.activation.reloadRexConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-        # Do not start a server or interrupt running shells during activation.
-        if [ -S "${config.home.homeDirectory}/Library/Application Support/rex/server.sock" ]; then
-          $DRY_RUN_CMD ${lib.meta.getExe rex} --autostart=false config reload
+      home.activation.initRexConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        rex_config=${lib.escapeShellArg "${config.xdg.configHome}/rex/init.lua"}
+        # linkGeneration removes the old managed symlink during migration.
+        # Preserve existing writable configs and the plugin's runtime state.
+        if [ ! -e "$rex_config" ] && [ ! -L "$rex_config" ]; then
+          $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -Dm600 ${pkgs.writeText "rex-init.lua" ''
+            dofile(${builtins.toJSON "${config.xdg.configHome}/rex/bindings.lua"})
+          ''} "$rex_config"
         fi
       '';
+      home.activation.reloadRexConfig =
+        lib.hm.dag.entryAfter [ "initRexConfig" "installLeafRexPlugin" ]
+          ''
+            # Do not start a server or interrupt running shells during activation.
+            if [ -S "${config.home.homeDirectory}/Library/Application Support/rex/server.sock" ]; then
+              $DRY_RUN_CMD ${lib.meta.getExe rex} --autostart=false config reload
+            fi
+          '';
     };
 }

@@ -56,16 +56,22 @@
           enable = true;
           shellWrapperName = "yy";
         };
-        carapace.enable = true;
+        carapace = {
+          enable = true;
+          # Sourced from a pre-generated static script in fish.mod.nix for faster startup.
+          enableFishIntegration = false;
+        };
         direnv = {
           enable = true;
+          # Sourced from a pre-generated static script in fish.mod.nix for faster startup.
+          enableFishIntegration = false;
           nix-direnv.enable = true;
         };
         fzf = {
           enable = true;
-          defaultCommand = "${getExe pkgs.fd} --type f --hidden --exclude .git";
-          fileWidget.command = "${getExe pkgs.fd} --type f --hidden --exclude .git";
-          changeDirWidget.command = "${getExe pkgs.fd} --type d --hidden --exclude .git";
+          defaultCommand = "${getExe pkgs.fd} --type f --hidden --exclude .git --exclude .jj";
+          fileWidget.command = "${getExe pkgs.fd} --type f --hidden --exclude .git --exclude .jj";
+          changeDirWidget.command = "${getExe pkgs.fd} --type d --hidden --exclude .git --exclude .jj";
           defaultOptions = [
             "--height=40%"
             "--layout=reverse"

@@ -12,6 +12,7 @@ in
       config.flake.homeModules.atuin
       config.flake.homeModules.starship
       config.flake.homeModules.tooling
+      config.flake.homeModules.leaf
       config.flake.homeModules.helix
       config.flake.homeModules.neovim
       config.flake.homeModules.version-control

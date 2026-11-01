@@ -1,39 +1,50 @@
-{ ... }:
+{ config, ... }:
 
+let
+  inherit (config) theme;
+in
 {
   flake.homeModules.starship =
-    { ... }:
+    { lib, pkgs, ... }:
+    let
+      inherit (lib.lists) singleton;
+      inherit (lib.meta) getExe;
+      jjStarship = getExe pkgs.jj-starship;
+    in
     {
+      home.packages = singleton pkgs.jj-starship;
+
       programs.starship = {
         enable = true;
         enableFishIntegration = true;
 
         settings = {
-          format = "$directory$git_branch$nix_shell$python$line_break$character";
+          format = "$directory\${custom.jj}$nix_shell$python$line_break$character";
 
           character = {
             success_symbol = "[（✿ ◕ ᴗ◕\\)つ━━✫・*。](dimmed)";
             error_symbol = "[ Ψ\\(`_´ # \\)↝ ](red)";
-            vimcmd_symbol = "[󰄛 ❮](subtext1)";
+            vimcmd_symbol = "[󰄛 ❮](${theme.palette.terminalMuted})";
+          };
+
+          custom.jj = {
+            when = "${jjStarship} detect";
+            command = jjStarship;
+            format = "$output";
           };
 
           directory = {
-            format = "";
+            format = "[$path]($style)[$read_only]($read_only_style) ";
             style = "bold green";
           };
 
-          git_branch = {
-            format = "  [ $branch]($style)";
-            style = "yellow";
-          };
-
           python = {
-            format = " ";
+            format = "( [\\($virtualenv\\)]($style))";
             style = "bright-black";
           };
 
           nix_shell = {
-            format = "  ";
+            format = " [$symbol$state( \\($name\\))]($style)";
             symbol = " ";
             style = "dimmed purple";
           };

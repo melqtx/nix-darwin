@@ -108,8 +108,8 @@
                 "collapse_selection"
               ];
               space.y = {
-                p = [ ":sh printf '%s' %{buffer_name} | /usr/bin/pbcopy" ];
-                g = [ ":sh ${getExe hx-github-permalink} %{buffer_name} %{cursor_line} | /usr/bin/pbcopy" ];
+                p = [ ":sh printf '%s' '%{buffer_name}' | /usr/bin/pbcopy" ];
+                g = [ ":sh ${getExe hx-github-permalink} '%{buffer_name}' %{cursor_line} | /usr/bin/pbcopy" ];
               };
             };
           };
@@ -117,8 +117,13 @@
         languages = {
           language-server = {
             nixd.command = "nixd";
+            lua-language-server.command = "lua-language-server";
             gopls.config.staticcheck = true;
             rust-analyzer.config.check.command = "clippy";
+            ruff = {
+              command = "ruff";
+              args = [ "server" ];
+            };
             ty = {
               command = "ty";
               args = [ "server" ];
@@ -154,13 +159,23 @@
               }
             )
             (language "go" { command = "gofumpt"; } [ "gopls" ])
-            (language "python" {
-              command = "ruff";
-              args = [
-                "format"
-                "-"
-              ];
-            } [ "ty" ])
+            (language "python"
+              {
+                command = "ruff";
+                args = [
+                  "format"
+                  "-"
+                ];
+              }
+              [
+                "ty"
+                "ruff"
+              ]
+            )
+            {
+              name = "lua";
+              language-servers = [ "lua-language-server" ];
+            }
             (prettier "typescript" "typescript" [ "typescript-language-server" ])
             (prettier "javascript" "babel" [ "typescript-language-server" ])
             (language "haskell" { command = "fourmolu"; } [ "haskell-language-server" ])

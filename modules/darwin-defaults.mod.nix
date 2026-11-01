@@ -2,13 +2,77 @@
 
 {
   flake.darwinModules.darwin-defaults =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
+      inherit (lib.meta) getExe;
       inherit (lib.modules) mkAfter;
       inherit (lib.strings) escapeShellArg;
 
       primaryUser = config.system.primaryUser;
       userHome = config.users.users.${primaryUser}.home;
+
+      mergeHotkeys = pkgs.writeText "merge-symbolic-hotkeys.py" /* python */ ''
+        import os
+        import plistlib
+        import sys
+
+        path = sys.argv[1]
+        if os.path.exists(path) and os.path.getsize(path) > 0:
+            with open(path, "rb") as f:
+                data = plistlib.load(f)
+        else:
+            data = {}
+
+        hotkeys = data.setdefault("AppleSymbolicHotKeys", {})
+        desired = {
+            "64": {
+                "enabled": False,
+                "value": {"parameters": [32, 49, 1048576], "type": "standard"},
+            },
+            "65": {
+                "enabled": False,
+                "value": {"parameters": [32, 49, 1572864], "type": "standard"},
+            },
+            "118": {
+                "enabled": True,
+                "value": {"parameters": [65535, 18, 262144], "type": "standard"},
+            },
+            "119": {
+                "enabled": True,
+                "value": {"parameters": [65535, 19, 262144], "type": "standard"},
+            },
+            "120": {
+                "enabled": True,
+                "value": {"parameters": [65535, 20, 262144], "type": "standard"},
+            },
+            "121": {
+                "enabled": True,
+                "value": {"parameters": [65535, 21, 262144], "type": "standard"},
+            },
+            "122": {
+                "enabled": True,
+                "value": {"parameters": [65535, 23, 262144], "type": "standard"},
+            },
+        }
+
+        changed = False
+        for key, value in desired.items():
+            if hotkeys.get(key) != value:
+                hotkeys[key] = value
+                changed = True
+
+        if not changed:
+            sys.exit(0)
+
+        with open(path, "wb") as f:
+            plistlib.dump(data, f, fmt=plistlib.FMT_XML)
+        sys.exit(10)
+      '';
     in
     {
       security.pam.services.sudo_local = {
@@ -141,33 +205,27 @@
           /bin/launchctl asuser "$primary_uid" /usr/bin/sudo --user ${escapeShellArg primaryUser} "$@"
         }
 
-        hotkeys_before="$(run_as_primary_user /usr/bin/defaults read com.apple.symbolichotkeys AppleSymbolicHotKeys 2>/dev/null || true)"
+        # Raycast owns the launcher shortcut. Atomically merge only the symbolic
+        # hotkeys we own (disable Spotlight 64/65, enable Spaces 1-5 on 118-122)
+        # and reload Dock/settings only when the plist actually changed.
+        hotkeys_plist=$(run_as_primary_user /usr/bin/mktemp /tmp/symbolichotkeys.XXXXXX.plist)
+        trap '/bin/rm -f "$hotkeys_plist"' EXIT
+        run_as_primary_user /usr/bin/defaults export com.apple.symbolichotkeys "$hotkeys_plist" 2>/dev/null || true
 
-        # Raycast owns the launcher shortcut. Disable both Spotlight actions
-        # on every rebuild without replacing other symbolic hotkeys.
-        run_as_primary_user /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys \
-          -dict-add 64 '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>' \
-                    65 '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1572864</integer></array><key>type</key><string>standard</string></dict></dict>'
-        run_as_primary_user /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys \
-          -dict-add 118 '{ enabled = true; value = { parameters = (65535, 18, 262144); type = standard; }; }'
-        run_as_primary_user /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys \
-          -dict-add 119 '{ enabled = true; value = { parameters = (65535, 19, 262144); type = standard; }; }'
-        run_as_primary_user /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys \
-          -dict-add 120 '{ enabled = true; value = { parameters = (65535, 20, 262144); type = standard; }; }'
-        run_as_primary_user /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys \
-          -dict-add 121 '{ enabled = true; value = { parameters = (65535, 21, 262144); type = standard; }; }'
-        run_as_primary_user /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys \
-          -dict-add 122 '{ enabled = true; value = { parameters = (65535, 23, 262144); type = standard; }; }'
-
-        hotkeys_after="$(run_as_primary_user /usr/bin/defaults read com.apple.symbolichotkeys AppleSymbolicHotKeys 2>/dev/null || true)"
-        if [ "$hotkeys_before" != "$hotkeys_after" ]; then
-          # Reload shortcuts in the logged-in user's session, not just Dock.
+        merge_rc=0
+        run_as_primary_user ${getExe pkgs.python3} ${mergeHotkeys} "$hotkeys_plist" || merge_rc=$?
+        if [ "$merge_rc" -eq 10 ]; then
+          run_as_primary_user /usr/bin/defaults import com.apple.symbolichotkeys "$hotkeys_plist"
           activate_settings=/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings
           if [ -x "$activate_settings" ]; then
             run_as_primary_user "$activate_settings" -u || echo "Shortcut reload failed; log out and back in to apply preferences." >&2
           fi
           run_as_primary_user /usr/bin/killall Dock 2>/dev/null || true
+        elif [ "$merge_rc" -ne 0 ]; then
+          exit "$merge_rc"
         fi
+        /bin/rm -f "$hotkeys_plist"
+        trap - EXIT
       '';
     };
 }

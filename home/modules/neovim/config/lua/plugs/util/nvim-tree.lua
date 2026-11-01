@@ -11,7 +11,7 @@ require("nvim-tree").setup({
   filters = {
     dotfiles = false,
     git_ignored = true,
-    custom = { "^\\.git$", "^node_modules$", "^\\.cache$" },
+    custom = { "^\\.git$", "^\\.jj$", "^node_modules$", "^\\.cache$" },
   },
   update_focused_file = { enable = true, update_root = false },
   git = { enable = true, ignore = true, timeout = 500 },

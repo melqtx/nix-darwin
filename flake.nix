@@ -30,7 +30,7 @@
 
     # Match the newer formula DSL used by the pinned Homebrew taps.
     homebrew-brew = {
-      url = "github:Homebrew/brew/7.0.11";
+      url = "github:Homebrew/brew/7.0.21";
       flake = false;
     };
 
@@ -46,18 +46,6 @@
       url = "github:anomalyco/homebrew-tap";
       flake = false;
     };
-    homebrew-crmne = {
-      url = "github:crmne/homebrew-tap";
-      flake = false;
-    };
-    homebrew-cmux = {
-      url = "github:manaflow-ai/homebrew-cmux";
-      flake = false;
-    };
-    homebrew-qmk = {
-      url = "github:qmk/homebrew-qmk";
-      flake = false;
-    };
   };
 
   outputs =
@@ -66,13 +54,27 @@
       { lib, ... }:
       let
         inherit (lib.filesystem) listFilesRecursive;
-        inherit (lib.lists) filter singleton;
+        inherit (lib.lists) concatMap filter singleton;
         inherit (lib.strings) hasSuffix;
       in
       {
         systems = singleton "aarch64-darwin";
 
-        imports = filter (hasSuffix ".mod.nix") <| listFilesRecursive ./.;
+        imports = [
+          ./checks.mod.nix
+          ./development.mod.nix
+          ./formatter.mod.nix
+        ]
+        ++ (
+          [
+            ./options
+            ./modules
+            ./hosts
+            ./home
+          ]
+          |> concatMap listFilesRecursive
+          |> filter (hasSuffix ".mod.nix")
+        );
       }
     );
 }

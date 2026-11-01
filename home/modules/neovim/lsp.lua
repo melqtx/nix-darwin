@@ -38,54 +38,54 @@ local servers = {
   zls = {
     cmd = { "zls" },
     filetypes = { "zig" },
-    root_markers = { "build.zig", "build.zig.zon", ".git" },
+    root_markers = { "build.zig", "build.zig.zon", ".git", ".jj" },
   },
   hls = {
     cmd = { "haskell-language-server-wrapper", "--lsp" },
     filetypes = { "haskell", "lhaskell" },
-    root_markers = { "hie.yaml", "cabal.project", "stack.yaml", ".git" },
+    root_markers = { "hie.yaml", "cabal.project", "stack.yaml", ".git", ".jj" },
   },
   lean = {
     cmd = { "lake", "serve" },
     filetypes = { "lean" },
-    root_markers = { "lean-toolchain", "lakefile.lean", "lakefile.toml", ".git" },
+    root_markers = { "lean-toolchain", "lakefile.lean", "lakefile.toml", ".git", ".jj" },
   },
   gopls = {
     cmd = { "gopls" },
     filetypes = { "go", "gomod", "gowork", "gotmpl" },
-    root_markers = { "go.work", "go.mod", ".git" },
+    root_markers = { "go.work", "go.mod", ".git", ".jj" },
     settings = { gopls = { staticcheck = true } },
   },
   ty = {
     cmd = { "ty", "server" },
     filetypes = { "python" },
-    root_markers = { "pyproject.toml", "ty.toml", ".git" },
+    root_markers = { "pyproject.toml", "ty.toml", ".git", ".jj" },
   },
   ruff = {
     cmd = { "ruff", "server" },
     filetypes = { "python" },
-    root_markers = { "pyproject.toml", "ruff.toml", ".ruff.toml", ".git" },
+    root_markers = { "pyproject.toml", "ruff.toml", ".ruff.toml", ".git", ".jj" },
   },
   ts_ls = {
     cmd = { "typescript-language-server", "--stdio" },
     filetypes = { "typescript", "typescriptreact", "javascript", "javascriptreact" },
-    root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git" },
+    root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git", ".jj" },
   },
   jdtls = {
     cmd = { "jdtls" },
     filetypes = { "java" },
-    root_markers = { "gradlew", "mvnw", "pom.xml", "build.gradle", "build.gradle.kts", ".git" },
+    root_markers = { "gradlew", "mvnw", "pom.xml", "build.gradle", "build.gradle.kts", ".git", ".jj" },
   },
   nixd = {
     cmd = { "nixd" },
     filetypes = { "nix" },
-    root_markers = { "flake.nix", ".git" },
+    root_markers = { "flake.nix", ".git", ".jj" },
     settings = { nixd = { formatting = { command = { "nixfmt" } } } },
   },
   lua_ls = {
     cmd = { "lua-language-server" },
     filetypes = { "lua" },
-    root_markers = { ".luarc.json", ".git" },
+    root_markers = { ".luarc.json", ".git", ".jj" },
     settings = {
       Lua = {
         runtime = { version = "LuaJIT" },
@@ -98,22 +98,22 @@ local servers = {
   jsonls = {
     cmd = { "vscode-json-language-server", "--stdio" },
     filetypes = { "json", "jsonc" },
-    root_markers = { "package.json", ".git" },
+    root_markers = { "package.json", ".git", ".jj" },
   },
   html = {
     cmd = { "vscode-html-language-server", "--stdio" },
     filetypes = { "html" },
-    root_markers = { "package.json", ".git" },
+    root_markers = { "package.json", ".git", ".jj" },
   },
   cssls = {
     cmd = { "vscode-css-language-server", "--stdio" },
     filetypes = { "css", "scss", "less" },
-    root_markers = { "package.json", ".git" },
+    root_markers = { "package.json", ".git", ".jj" },
   },
   yamlls = {
     cmd = { "yaml-language-server", "--stdio" },
     filetypes = { "yaml" },
-    root_markers = { ".yamllint", ".git" },
+    root_markers = { ".yamllint", ".git", ".jj" },
     settings = { yaml = { keyOrdering = false } },
   },
 }

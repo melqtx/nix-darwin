@@ -23,7 +23,6 @@
         pkgs.yt-dlp
         pkgs.ytfzf
         pkgs.gum
-        pkgs.ispell
         pkgs.hunspell
       ];
     };

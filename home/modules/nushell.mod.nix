@@ -8,6 +8,10 @@
       pkgs,
       ...
     }:
+    let
+      inherit (lib.meta) getExe;
+      bottom = getExe pkgs.bottom;
+    in
     {
       programs.nushell = {
         enable = true;
@@ -20,9 +24,12 @@
         environmentVariables = {
           inherit (config.home.sessionVariables)
             EDITOR
-            VISUAL
+            LESS
+            MANPAGER
+            MANROFFOPT
             NH_FLAKE
             RUST_SRC_PATH
+            VISUAL
             ;
         };
         extraConfig = ''
@@ -30,17 +37,20 @@
             lib.hm.nushell.toNushell { } [
               "${config.home.profileDirectory}/bin"
               "/run/current-system/sw/bin"
-              "${config.home.homeDirectory}/.local/bin"
               "${config.home.homeDirectory}/.cargo/bin"
               "${config.home.homeDirectory}/go/bin"
+              "${config.home.homeDirectory}/.local/bin"
               "/opt/homebrew/bin"
               "/opt/homebrew/sbin"
             ]
           } | append $env.PATH | uniq)
         '';
         shellAliases = {
-          v = lib.meta.getExe pkgs.helix;
-          nv = lib.meta.getExe config.programs.neovim.finalPackage;
+          btm = bottom;
+          dots = "cd ${config.home.sessionVariables.NH_FLAKE}";
+          nv = getExe config.programs.neovim.finalPackage;
+          top = bottom;
+          v = getExe pkgs.helix;
         };
       };
     };

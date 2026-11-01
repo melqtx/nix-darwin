@@ -15,7 +15,6 @@
         pkgs.rust-analyzer
         pkgs.clippy
         pkgs.lldb
-        pkgs.rustlings
 
         pkgs.gofumpt
         pkgs.gopls
@@ -33,18 +32,10 @@
         pkgs.yaml-language-server
         pkgs.lua-language-server
 
-        pkgs.haskellPackages.fourmolu
-        pkgs.haskell-language-server
-        pkgs.ghc
-        pkgs.cabal-install
-
-        pkgs.lean4
-
         pkgs.zig
         pkgs.zls
 
         pkgs.google-java-format
-        pkgs.jdt-language-server
       ];
     };
 }

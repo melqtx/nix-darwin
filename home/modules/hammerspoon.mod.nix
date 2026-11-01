@@ -30,11 +30,12 @@
         -- changed configuration instead of leaving the old bindings active.
         require("hs.ipc")
 
-        -- Input tracking and window-management shortcuts need Hammerspoon at login.
+        -- Input tracking and global shortcuts need Hammerspoon at login.
         hs.autoLaunch(true)
 
         local statsPath = ${toJSON statsPath}
-        local flushEverySeconds = 5
+        local flushEverySeconds = 30
+        local mouseSampleSeconds = 0.2
 
         -- BSD mkdir has no --parents longform, only -p
         local function ensureParent(path)
@@ -83,7 +84,6 @@
 
         local function markDirty()
           dirty = true
-          stats.updated_at = now()
         end
 
         local function flush()
@@ -91,6 +91,7 @@
             return
           end
 
+          stats.updated_at = now()
           ensureParent(statsPath)
           hs.json.write(stats, statsPath, true, true)
           dirty = false
@@ -98,7 +99,25 @@
 
         dirty = true
         flush()
-        inputStatsFlushTimer = hs.timer.doEvery(flushEverySeconds, flush)
+        inputStatsFlushTimer = hs.timer.doEvery(flushEverySeconds, function()
+          if inputStatsTap and not inputStatsTap:isEnabled() then
+            inputStatsTap:start()
+          end
+          flush()
+        end)
+
+        inputStatsMouseTimer = hs.timer.doEvery(mouseSampleSeconds, function()
+          local point = hs.mouse.absolutePosition()
+          local dx = point.x - lastMousePoint.x
+          local dy = point.y - lastMousePoint.y
+          if dx ~= 0 or dy ~= 0 then
+            local totals = stats.totals
+            totals.mouse_move_events = totals.mouse_move_events + 1
+            totals.mouse_distance_px = totals.mouse_distance_px + math.sqrt(dx * dx + dy * dy)
+            lastMousePoint = point
+            markDirty()
+          end
+        end)
 
         local eventTypes = hs.eventtap.event.types
         inputStatsTap = hs.eventtap.new({
@@ -110,7 +129,6 @@
           eventTypes.leftMouseDragged,
           eventTypes.rightMouseDragged,
           eventTypes.otherMouseDragged,
-          eventTypes.mouseMoved,
         }, function(event)
           local eventType = event:getType()
           local totals = stats.totals
@@ -138,13 +156,6 @@
             totals.scroll_events = totals.scroll_events + 1
             totals.scroll_vertical = totals.scroll_vertical + math.abs(event:getProperty(hs.eventtap.event.properties.scrollWheelEventDeltaAxis1) or 0)
             totals.scroll_horizontal = totals.scroll_horizontal + math.abs(event:getProperty(hs.eventtap.event.properties.scrollWheelEventDeltaAxis2) or 0)
-          elseif eventType == eventTypes.mouseMoved then
-            local point = hs.mouse.absolutePosition()
-            local dx = point.x - lastMousePoint.x
-            local dy = point.y - lastMousePoint.y
-            totals.mouse_move_events = totals.mouse_move_events + 1
-            totals.mouse_distance_px = totals.mouse_distance_px + math.sqrt(dx * dx + dy * dy)
-            lastMousePoint = point
           else
             local point = hs.mouse.absolutePosition()
             local previousPoint = lastDragPoint or point
@@ -194,9 +205,7 @@
           publishStats(false)
         end)
 
-        -- Hyper layer disabled after switching to the Sofle v2. Keep the
-        -- modal bindings below available in case another trigger is added.
-        -- Keep the old global terminal shortcut with Rex's native window.
+        -- Global terminal shortcut for Rex's native window.
         hs.hotkey.bind({ "ctrl" }, "`", function()
           local rex = hs.application.get("com.superlogical.rex")
           if rex and rex:isFrontmost() then
@@ -205,99 +214,6 @@
             hs.application.launchOrFocusByBundleID("com.superlogical.rex")
           end
         end)
-
-        local hyper = hs.hotkey.modal.new()
-        -- hs.hotkey.bind({}, "f18", function()
-        --   hyper:enter()
-        -- end, function()
-        --   hyper:exit()
-        -- end)
-
-        local function focusWindow(direction)
-          return function()
-            local win = hs.window.focusedWindow()
-            if win then
-              win["focusWindow" .. direction](win, nil, true, true)
-            end
-          end
-        end
-
-        hyper:bind({}, "h", focusWindow("West"))
-        hyper:bind({}, "j", focusWindow("South"))
-        hyper:bind({}, "k", focusWindow("North"))
-        hyper:bind({}, "l", focusWindow("East"))
-
-        -- Modified Hyper chords are deliberately separate from the bare
-        -- hjkl focus bindings and from Rex's Ctrl and Super keys.
-        local function withFocusedWindow(action)
-          return function()
-            local win = hs.window.focusedWindow()
-            if win then
-              action(win)
-            end
-          end
-        end
-
-        local function snapWindow(position)
-          return withFocusedWindow(function(win)
-            win:move(position, nil, true, 0)
-          end)
-        end
-
-        -- hs.layout has no top50/bottom50 equivalents, only left/right
-        hyper:bind({ "shift" }, "h", snapWindow(hs.layout.left50))
-        hyper:bind({ "shift" }, "j", snapWindow(hs.geometry.rect(0, 0.5, 1, 0.5)))
-        hyper:bind({ "shift" }, "k", snapWindow(hs.geometry.rect(0, 0, 1, 0.5)))
-        hyper:bind({ "shift" }, "l", snapWindow(hs.layout.right50))
-
-        local function resizeWindow(widthDelta, heightDelta)
-          return withFocusedWindow(function(win)
-            local frame = win:frame()
-            local screenFrame = win:screen():frame()
-            local widthStep = math.floor(screenFrame.w * 0.05)
-            local heightStep = math.floor(screenFrame.h * 0.05)
-            local maxWidth = screenFrame.x + screenFrame.w - frame.x
-            local maxHeight = screenFrame.y + screenFrame.h - frame.y
-
-            frame.w = math.max(320, math.min(maxWidth, frame.w + widthDelta * widthStep))
-            frame.h = math.max(240, math.min(maxHeight, frame.h + heightDelta * heightStep))
-            win:setFrame(frame, 0)
-          end)
-        end
-
-        hyper:bind({ "ctrl" }, "h", resizeWindow(-1, 0))
-        hyper:bind({ "ctrl" }, "j", resizeWindow(0, 1))
-        hyper:bind({ "ctrl" }, "k", resizeWindow(0, -1))
-        hyper:bind({ "ctrl" }, "l", resizeWindow(1, 0))
-
-        hyper:bind({}, "f", withFocusedWindow(function(win)
-          win:toggleFullScreen()
-        end))
-
-        -- Unlike native fullscreen above, this fills the screen without
-        -- moving the window to its own Space.
-        hyper:bind({ "shift" }, "f", withFocusedWindow(function(win)
-          win:maximize(0)
-        end))
-
-        hyper:bind({}, "c", withFocusedWindow(function(win)
-          win:centerOnScreen(nil, true, 0)
-        end))
-
-        local function moveWindowToDisplay(index)
-          return withFocusedWindow(function(win)
-            local target = hs.screen.allScreens()[index]
-            if target then
-              win:moveToScreen(target, false, true, 0)
-            else
-              hs.alert.show("display " .. index .. " is not connected")
-            end
-          end)
-        end
-
-        hyper:bind({ "shift" }, "1", moveWindowToDisplay(1))
-        hyper:bind({ "shift" }, "2", moveWindowToDisplay(2))
-        hyper:bind({ "shift" }, "3", moveWindowToDisplay(3))
       '';
     in
     {

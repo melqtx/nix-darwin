@@ -12,11 +12,17 @@
       inherit (lib.meta) getExe getExe';
 
       bottom = getExe pkgs.bottom;
+      carapaceInit = pkgs.runCommandLocal "carapace-fish-init.fish" { } ''
+        HOME="$TMPDIR" ${getExe pkgs.carapace} _carapace fish \
+          | sed "s|$TMPDIR|\$HOME|g" > "$out"
+      '';
       clear = getExe' pkgs.ncurses "clear";
+      direnvInit = pkgs.runCommandLocal "direnv-fish-init.fish" { } ''
+        HOME="$TMPDIR" ${getExe pkgs.direnv} hook fish > "$out"
+      '';
       emacsclient = getExe' config.programs.doom-emacs.finalEmacsPackage "emacsclient";
       eza = getExe pkgs.eza;
       fish = getExe config.programs.fish.package;
-      fnm = getExe pkgs.fnm;
       git = getExe pkgs.git;
       helix = getExe pkgs.helix;
       jj = getExe pkgs.jujutsu;
@@ -49,7 +55,8 @@
 
         interactiveShellInit = /* fish */ ''
           set --global --export GPG_TTY (tty)
-          ${fnm} env --use-on-cd | source
+          source ${carapaceInit}
+          source ${direnvInit}
         '';
 
         functions = {

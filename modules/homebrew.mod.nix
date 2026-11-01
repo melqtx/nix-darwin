@@ -14,19 +14,15 @@
         user = config.system.primaryUser;
         autoMigrate = true;
         mutableTaps = false;
-        # nix-homebrew still defaults to 7.0.4; the core tap uses :test
-        # resources, which that version tries to instantiate as Ruby classes.
+        # Pin the Homebrew engine alongside its declarative taps.
         package = inputs.homebrew-brew // {
-          name = "brew-7.0.11";
-          version = "7.0.11";
+          name = "brew-7.0.21";
+          version = "7.0.21";
         };
         taps = {
           "homebrew/homebrew-core" = inputs.homebrew-core;
           "homebrew/homebrew-cask" = inputs.homebrew-cask;
           "anomalyco/homebrew-tap" = inputs.homebrew-anomalyco;
-          "crmne/homebrew-tap" = inputs.homebrew-crmne;
-          "manaflow-ai/homebrew-cmux" = inputs.homebrew-cmux;
-          "qmk/homebrew-qmk" = inputs.homebrew-qmk;
         };
       };
 
@@ -67,26 +63,19 @@
           "ffmpeg"
           "imagemagick"
           "vnstat"
-          "cloudflare-wrangler"
+          "wrangler"
           "mole"
+          "anomalyco/tap/opencode"
         ];
 
         casks = [
+          "anki"
           "kitty"
-          "wezterm"
           "cloudflare-warp"
-          "appcleaner"
           "notion-calendar"
           "signal"
-          "firefox"
           "spotify"
           "discord"
-          "telegram"
-          "element"
-          "little-snitch"
-          "macs-fan-control"
-          "thebrowsercompany-dia"
-          "cursor"
           "visual-studio-code"
           "vlc"
           "obsidian"
@@ -94,9 +83,7 @@
           "vorssaint"
           "t3-code"
           "orbstack"
-
           "prismlauncher"
-          "osu"
         ];
 
         # MAS 7 requires interactive root and, for newly acquired apps, Apple

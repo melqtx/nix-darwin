@@ -173,7 +173,6 @@ in
     {
       home.packages = [
         pkgs.jjui
-        pkgs.lazyjj
         pkgs.lazygit
         pkgs.gh
         pkgs.mergiraf

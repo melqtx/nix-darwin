@@ -51,7 +51,7 @@
         (restore true)
       ];
       home.activation.restoreNeovim = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-        $DRY_RUN_CMD ${lib.meta.getExe (restore false)}
+        $DRY_RUN_CMD ${lib.meta.getExe (restore false)} --if-changed
       '';
       xdg.configFile =
         builtins.listToAttrs (
