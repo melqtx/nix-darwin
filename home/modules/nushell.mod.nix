@@ -1,4 +1,4 @@
-{ ... }:
+{ inputs, ... }:
 
 {
   flake.homeModules.nushell =
@@ -11,6 +11,7 @@
     let
       inherit (lib.meta) getExe;
       bottom = getExe pkgs.bottom;
+      neovim = getExe inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.nvim;
     in
     {
       programs.nushell = {
@@ -48,7 +49,7 @@
         shellAliases = {
           btm = bottom;
           dots = "cd ${config.home.sessionVariables.NH_FLAKE}";
-          nv = getExe config.programs.neovim.finalPackage;
+          nv = neovim;
           top = bottom;
           v = getExe pkgs.helix;
         };

@@ -1,0 +1,27 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: DeterminateSystems/nix-installer-action@main
+        with:
+          extra-conf: "extra-experimental-features = pipe-operators"
+
+      - name: Evaluate flake
+        run: nix flake check --no-build --no-write-lock-file .
+
+      - name: Run checks
+        run: >-
+          nix build --no-link --no-write-lock-file
+          .#checks.aarch64-darwin.lint
+          .#checks.aarch64-darwin.lua
+          .#checks.aarch64-darwin.python
+          .#checks.aarch64-darwin.json

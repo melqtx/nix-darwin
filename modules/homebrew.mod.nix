@@ -11,6 +11,9 @@
 
       nix-homebrew = {
         enable = true;
+        # Avoid spawning `brew shellenv` on every Fish shell startup; static
+        # HOMEBREW_* variables and completion paths are declared in fish.mod.nix.
+        enableFishIntegration = false;
         user = config.system.primaryUser;
         autoMigrate = true;
         mutableTaps = false;
@@ -48,6 +51,9 @@
 
       homebrew = {
         enable = true;
+        # Avoid spawning `brew shellenv` on every Fish shell startup; static
+        # HOMEBREW_* variables and completion paths are declared in fish.mod.nix.
+        enableFishIntegration = false;
         taps = lib.attrsets.attrNames config.nix-homebrew.taps;
 
         onActivation = {
@@ -70,20 +76,28 @@
 
         casks = [
           "anki"
-          "kitty"
+          "chatgpt"
+          "claude"
           "cloudflare-warp"
-          "notion-calendar"
-          "signal"
-          "spotify"
           "discord"
-          "visual-studio-code"
-          "vlc"
+          "google-chrome"
+          "kitty"
+          "mac-mouse-fix"
+          "notion-calendar"
           "obsidian"
-          "raycast"
-          "vorssaint"
-          "t3-code"
           "orbstack"
           "prismlauncher"
+          "raycast"
+          "rectangle"
+          "selfcontrol"
+          "shottr"
+          "signal"
+          "spotify"
+          "t3-code"
+          "visual-studio-code"
+          "vlc"
+          "vorssaint"
+          "zulip"
         ];
 
         # MAS 7 requires interactive root and, for newly acquired apps, Apple

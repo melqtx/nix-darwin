@@ -1,4 +1,4 @@
-{ ... }:
+{ inputs, ... }:
 
 {
   flake.homeModules.fish =
@@ -26,15 +26,25 @@
       git = getExe pkgs.git;
       helix = getExe pkgs.helix;
       jj = getExe pkgs.jujutsu;
-      neovim = getExe config.programs.neovim.finalPackage;
+      neovim = getExe inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.nvim;
+      starshipInit = pkgs.runCommandLocal "starship-fish-init.fish" { } ''
+        HOME="$TMPDIR" ${getExe pkgs.starship} init fish --print-full-init > "$out"
+      '';
       xh = getExe pkgs.xh;
       zoxide = getExe config.programs.zoxide.package;
+      zoxideInit = pkgs.runCommandLocal "zoxide-fish-init.fish" { } ''
+        HOME="$TMPDIR" ${zoxide} init fish > "$out"
+      '';
     in
     {
       home.sessionVariables = {
         EDITOR = helix;
         VISUAL = config.home.sessionVariables.EDITOR;
         NH_FLAKE = "${config.home.homeDirectory}/dots";
+        HOMEBREW_PREFIX = "/opt/homebrew";
+        HOMEBREW_CELLAR = "/opt/homebrew/Cellar";
+        HOMEBREW_REPOSITORY = "/opt/homebrew";
+        HOMEBREW_NO_ENV_HINTS = "1";
       };
 
       programs.fish = {
@@ -51,12 +61,19 @@
           fish_add_path --move --path ~/.cargo/bin
           fish_add_path --move --path /run/current-system/sw/bin
           fish_add_path --move --path ${config.home.profileDirectory}/bin
+
+          if test -d /opt/homebrew/share/fish/vendor_completions.d
+            set --prepend fish_complete_path /opt/homebrew/share/fish/vendor_completions.d
+          end
         '';
 
         interactiveShellInit = /* fish */ ''
-          set --global --export GPG_TTY (tty)
           source ${carapaceInit}
           source ${direnvInit}
+          source ${zoxideInit}
+          if test "$TERM" != dumb -a "$TERM" != linux
+            source ${starshipInit}
+          end
         '';
 
         functions = {
@@ -77,7 +94,7 @@
           # MAS installs require interactive root and sometimes Apple Account
           # authentication, so keep them out of automatic Darwin activation.
           install-mas-apps = /* fish */ ''
-            /opt/homebrew/bin/mas get 310633997 408981434 6745342698
+            /opt/homebrew/bin/mas get 310633997 462054704 497799835 6745342698
           '';
 
           mc = /* fish */ ''

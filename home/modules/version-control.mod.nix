@@ -1,7 +1,8 @@
 { config, ... }:
 
 let
-  inherit (config) profile;
+  inherit (config) profile theme;
+  p = theme.palette;
 in
 {
   flake.homeModules.version-control =
@@ -16,7 +17,7 @@ in
       inherit (lib.meta) getExe;
       jj = getExe pkgs.jujutsu;
       shellAliases = {
-        j = getExe pkgs.jjui;
+        j = getExe config.programs.jjui.package;
         js = "${jj} status";
         jd = "${jj} diff";
         jl = "${jj} log";
@@ -34,11 +35,23 @@ in
         inherit (profile) name email;
       };
 
+      allowedSigners = pkgs.writeText "ssh-allowed-signers" ''
+        ${profile.email} namespaces="git" ${profile.sshSigningPublicKey}
+      '';
+
       gitSettings = {
-        inherit user;
+        user = user // {
+          signingkey = "${config.home.homeDirectory}/.ssh/id_ed25519.pub";
+        };
 
         init.defaultBranch = "main";
         core.editor = config.home.sessionVariables.EDITOR;
+        commit.gpgsign = true;
+        tag.gpgsign = true;
+        gpg = {
+          format = "ssh";
+          ssh.allowedSignersFile = toString allowedSigners;
+        };
 
         fetch = {
           prune = true;
@@ -167,14 +180,19 @@ in
           auto-track-bookmarks = "mel/*";
           push-new-bookmarks = true;
         };
+
+        signing = {
+          behavior = "own";
+          backend = "ssh";
+          key = "${config.home.homeDirectory}/.ssh/id_ed25519.pub";
+          backends.ssh.allowed-signers = toString allowedSigners;
+        };
       };
 
     in
     {
       home.packages = [
-        pkgs.jjui
         pkgs.lazygit
-        pkgs.gh
         pkgs.mergiraf
         pkgs.watchman
       ];
@@ -189,6 +207,152 @@ in
         enable = true;
         settings = gitSettings;
       };
+      xdg.configFile."gh/config.yml".force = true;
+
+      programs.gh = {
+        enable = true;
+        settings = {
+          git_protocol = "ssh";
+          color_labels = "enabled";
+          aliases = {
+            co = "pr checkout";
+          };
+        };
+      };
+      programs.jjui = {
+        enable = true;
+        settings.ui.colors = {
+          ":selected".bg = p.highlight;
+          dimmed = p.muted;
+          title = {
+            fg = p.accent;
+            bold = true;
+          };
+          shortcut = p.accent;
+          matched = p.yellow;
+          target_marker = {
+            fg = p.background;
+            bg = p.red;
+            bold = true;
+          };
+          source_marker = {
+            fg = p.background;
+            bg = p.cyan;
+          };
+          success = p.green;
+          error = p.red;
+          "flash:selected" = p.accent;
+          "confirmation text" = {
+            fg = p.accent;
+            bold = true;
+          };
+          "confirmation:selected" = {
+            fg = p.background;
+            bg = p.accent;
+            bold = true;
+          };
+          "confirmation dimmed" = p.white;
+          "help title" = {
+            fg = p.accent;
+            bold = true;
+          };
+          "revisions details:selected" = {
+            bg = p.highlight;
+            bold = true;
+          };
+          "revisions details dimmed:selected".fg = p.accent;
+          "revset title" = p.accent;
+          "revset text" = {
+            fg = p.green;
+            bold = true;
+          };
+          "revset completion".bg = p.modeline;
+          "revset completion dimmed".fg = p.muted;
+          "revset completion text".fg = p.foreground;
+          "revset completion matched" = {
+            fg = p.accent;
+            underline = true;
+            bold = true;
+          };
+          "revset completion:selected" = {
+            bg = p.highlight;
+            bold = true;
+          };
+          "revset completion dimmed:selected".fg = p.yellow;
+          "revset completion text:selected".fg = p.accent;
+          "status title" = {
+            fg = p.background;
+            bg = p.accent;
+            bold = true;
+          };
+          "git title" = {
+            fg = p.background;
+            bg = p.accent;
+            bold = true;
+          };
+          "git matched" = {
+            fg = p.accent;
+            bold = true;
+          };
+          "git remote title" = {
+            fg = p.accent;
+            bg = "default";
+            bold = true;
+          };
+          "git:selected" = {
+            fg = p.accent;
+            bg = "default";
+            bold = true;
+            underline = false;
+          };
+          "bookmarks title" = {
+            fg = p.background;
+            bg = p.accent;
+            bold = true;
+          };
+          "bookmarks matched" = {
+            fg = p.accent;
+            bold = true;
+          };
+          "bookmarks remote title" = {
+            fg = p.accent;
+            bg = "default";
+            bold = true;
+          };
+          "bookmarks:selected" = {
+            fg = p.accent;
+            bg = "default";
+            bold = true;
+            underline = false;
+          };
+          "picker dimmed".fg = p.muted;
+          "picker:selected" = {
+            fg = p.accent;
+            bg = p.highlight;
+            bold = true;
+            underline = false;
+          };
+          "annotation header" = {
+            fg = p.accent;
+            bold = true;
+          };
+          "annotation dimmed" = p.muted;
+          "annotation error" = p.red;
+          "annotation:selected".bg = p.highlight;
+          "syntax keyword" = {
+            fg = p.blue;
+            bold = true;
+          };
+          "syntax string" = p.green;
+          "syntax number" = p.yellow;
+          "syntax comment" = {
+            fg = p.muted;
+            italic = true;
+          };
+          "syntax function" = p.accent;
+          "syntax type" = p.yellow;
+        };
+      };
       programs.jujutsu = {
         enable = true;
         ediff = false;
@@ -196,7 +360,6 @@ in
       };
       programs.fish.shellAliases = shellAliases;
       programs.nushell.shellAliases = shellAliases;
-      programs.gpg.enable = true;
       programs.delta = {
         enable = true;
         enableGitIntegration = true;
@@ -207,17 +370,5 @@ in
           line-numbers = true;
         };
       };
-
-      # Signing remains opt-in until a concrete private key is declared. Let
-      # GnuPG start its agent on demand: the supervised launchd service crash-
-      # loops on current macOS/GnuPG before any signing request is made.
-      home.file.".gnupg/gpg-agent.conf".text = /* conf */ ''
-        default-cache-ttl 3600
-        max-cache-ttl 7200
-        pinentry-program ${getExe pkgs.pinentry_mac}
-      '';
-
-      services.gpg-agent.enable = false;
-
     };
 }

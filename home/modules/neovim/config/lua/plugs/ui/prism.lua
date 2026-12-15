@@ -9,7 +9,7 @@ require("prism"):setup({
   customSchemes = cfg.customSchemes,
   currentTheme = "fovere",
   reset = vim.fn.filereadable(vim.fn.stdpath("data") .. "/prism/allThemes") == 0,
-  customFiles = vim.fn.stdpath("config") .. "/lua/hls",
+  customFiles = (vim.g.dots_config_dir or vim.fn.stdpath("config")) .. "/lua/hls",
   transparent = true,
   reload = { "ui.stl.highlights" },
 })

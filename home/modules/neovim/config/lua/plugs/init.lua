@@ -3,9 +3,7 @@ local lazy = require("lazy")
 lazy.setup({
   {
     "nvim-treesitter/nvim-treesitter",
-    branch = "main",
     lazy = false,
-    build = ":TSUpdate",
     config = function()
       require("plugs.ts.treesitter")
     end,
@@ -215,10 +213,16 @@ lazy.setup({
     },
     throttle = 20,
   },
-  lockfile = vim.env.DOTS_NVIM_LOCKFILE or (vim.fn.stdpath("config") .. "/lazy-lock.json"),
+  dev = vim.g.dots_plugin_dir and {
+    path = vim.g.dots_plugin_dir,
+    patterns = { "" },
+    fallback = false,
+  } or nil,
+  lockfile = vim.fn.stdpath("state") .. "/lazy-lock.json",
   defaults = { lazy = true },
   install = { missing = false },
-  change_detection = { notify = false },
+  checker = { enabled = false },
+  change_detection = { enabled = false, notify = false },
   performance = {
     cache = {
       enabled = true,
@@ -226,8 +230,15 @@ lazy.setup({
       ttl = 3600 * 24 * 5,
       disable_events = { "VimEnter", "BufReadPre", "UIEnter" },
     },
-    reset_packpath = true,
+    reset_packpath = false,
     rtp = {
+      paths = vim.tbl_filter(function(p)
+        return p ~= nil
+      end, {
+        vim.g.dots_config_dir,
+        vim.g.dots_treesitter_parsers,
+        vim.g.dots_treesitter_runtime,
+      }),
       disabled_plugins = {
         "2html_plugin",
         "getscript",

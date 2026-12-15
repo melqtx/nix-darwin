@@ -10,7 +10,6 @@
         pkgs.nix-output-monitor
         pkgs.statix
         pkgs.deadnix
-        pkgs.comma
       ];
 
       # Show exact package and closure deltas before switching /run/current-system.

@@ -9,8 +9,6 @@
         pkgs.uutils-coreutils-noprefix
         pkgs.uutils-findutils
         pkgs.uutils-diffutils
-        pkgs.eza
-        pkgs.bat
         pkgs.less
         pkgs.wget
         pkgs.aria2

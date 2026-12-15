@@ -18,6 +18,16 @@
       };
     in
     {
+      imports = [
+        inputs.nix-index-database.homeModules.nix-index
+      ];
+
+      programs.nix-index = {
+        enable = true;
+        enableFishIntegration = true;
+      };
+      programs.nix-index-database.comma.enable = true;
+
       home.packages = [
         (pkgs.writeShellApplication {
           name = "rebuild";
@@ -38,11 +48,16 @@
           name = "update-dots";
           runtimeInputs = [
             pkgs.nh
+            pkgs.gh
             checkDots
           ];
           text = ''
             flake="''${NH_FLAKE:-$HOME/dots}"
-            nix flake update --flake "$flake"
+            token_args=()
+            if token=$(gh auth token 2>/dev/null) && [ -n "$token" ]; then
+              token_args=(--option access-tokens "github.com=$token")
+            fi
+            nix flake update "''${token_args[@]}" --flake "$flake"
             check-dots
             nh darwin switch "$flake" "$@"
             if command -v brew >/dev/null 2>&1; then

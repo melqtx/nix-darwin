@@ -20,6 +20,8 @@ in
       config.flake.homeModules.language-tools
       config.flake.homeModules.emacs
       config.flake.homeModules.syncthing
+      config.flake.homeModules.daemons
+      config.flake.homeModules.secrets
       config.flake.homeModules.nix
     ];
 

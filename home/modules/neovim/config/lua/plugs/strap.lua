@@ -1,5 +1,5 @@
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+local lazypath = vim.g.dots_lazy_path or (vim.fn.stdpath("data") .. "/lazy/lazy.nvim")
 if not vim.uv.fs_stat(lazypath) then
-  error("Neovim plugins are not restored yet. Run nvim-setup, then reopen Neovim.")
+  error("lazy.nvim not found at " .. lazypath)
 end
 vim.opt.rtp:prepend(lazypath)

@@ -31,7 +31,12 @@ in
       {
         nix.enable = false;
 
-        programs.fish.enable = true;
+        programs.fish = {
+          enable = true;
+          # Translate nix-darwin's POSIX profile to native Fish at build time
+          # instead of spawning bash via foreign-env on every shell startup.
+          useBabelfish = true;
+        };
 
         users.users.${profile.username} = {
           name = profile.username;

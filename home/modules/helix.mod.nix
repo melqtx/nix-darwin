@@ -1,5 +1,9 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
 
+let
+  inherit (config) theme;
+  p = theme.palette;
+in
 {
   flake.homeModules.helix =
     { lib, pkgs, ... }:
@@ -31,7 +35,7 @@
         enable = true;
         defaultEditor = false;
         settings = {
-          theme = "catppuccin_mocha";
+          theme = "vesper";
           editor = {
             auto-completion = true;
             bufferline = "multiple";
@@ -113,6 +117,166 @@
               };
             };
           };
+        };
+        themes.vesper = {
+          keyword.fg = p.blue;
+          "keyword.control".fg = p.magenta;
+          "keyword.operator".fg = p.accent;
+          function.fg = p.accent;
+          "function.builtin".fg = p.yellow;
+          "function.macro".fg = p.magenta;
+          string.fg = p.green;
+          "string.regexp".fg = p.cyan;
+          "string.special".fg = p.yellow;
+          type.fg = p.yellow;
+          "type.builtin".fg = p.yellow;
+          constructor.fg = p.accent;
+          constant.fg = p.accent;
+          "constant.numeric".fg = p.accent;
+          "constant.character.escape".fg = p.cyan;
+          comment = {
+            fg = p.muted;
+            modifiers = [ "italic" ];
+          };
+          operator.fg = p.white;
+          punctuation.fg = p.white;
+          "punctuation.delimiter".fg = p.white;
+          "punctuation.bracket".fg = p.muted;
+          variable.fg = p.foreground;
+          "variable.builtin".fg = p.cyan;
+          "variable.parameter" = {
+            fg = p.foreground;
+            modifiers = [ "italic" ];
+          };
+          attribute.fg = p.yellow;
+          namespace.fg = p.blue;
+          tag.fg = p.accent;
+          label.fg = p.magenta;
+          "markup.heading" = {
+            fg = p.accent;
+            modifiers = [ "bold" ];
+          };
+          "markup.bold".modifiers = [ "bold" ];
+          "markup.italic".modifiers = [ "italic" ];
+          "markup.link.url" = {
+            fg = p.green;
+            underline.style = "line";
+          };
+          "markup.raw".fg = p.green;
+
+          "ui.background" = {
+            fg = p.foreground;
+            bg = p.background;
+          };
+          "ui.text".fg = p.foreground;
+          "ui.text.focus" = {
+            fg = p.background;
+            bg = p.accent;
+            modifiers = [ "bold" ];
+          };
+          "ui.text.inactive".fg = p.muted;
+          "ui.selection".bg = p.selection;
+          "ui.cursor" = {
+            fg = p.background;
+            bg = p.foreground;
+          };
+          "ui.cursor.primary" = {
+            fg = p.background;
+            bg = p.accent;
+          };
+          "ui.cursor.match" = {
+            fg = p.accent;
+            modifiers = [ "underlined" ];
+          };
+          "ui.cursorline.primary".bg = p.highlight;
+          "ui.linenr".fg = p.muted;
+          "ui.linenr.selected" = {
+            fg = p.accent;
+            modifiers = [ "bold" ];
+          };
+          "ui.gutter".bg = p.background;
+          "ui.statusline" = {
+            fg = p.white;
+            bg = p.modeline;
+          };
+          "ui.statusline.inactive" = {
+            fg = p.muted;
+            bg = p.modeline;
+          };
+          "ui.statusline.normal" = {
+            fg = p.background;
+            bg = p.accent;
+            modifiers = [ "bold" ];
+          };
+          "ui.statusline.insert" = {
+            fg = p.background;
+            bg = p.green;
+            modifiers = [ "bold" ];
+          };
+          "ui.statusline.select" = {
+            fg = p.background;
+            bg = p.blue;
+            modifiers = [ "bold" ];
+          };
+          "ui.bufferline" = {
+            fg = p.muted;
+            bg = p.modeline;
+          };
+          "ui.bufferline.active" = {
+            fg = p.foreground;
+            bg = p.highlight;
+            modifiers = [ "bold" ];
+          };
+          "ui.popup" = {
+            fg = p.foreground;
+            bg = p.modeline;
+          };
+          "ui.window".fg = p.border;
+          "ui.help" = {
+            fg = p.foreground;
+            bg = p.modeline;
+          };
+          "ui.menu" = {
+            fg = p.foreground;
+            bg = p.modeline;
+          };
+          "ui.menu.selected" = {
+            fg = p.background;
+            bg = p.accent;
+            modifiers = [ "bold" ];
+          };
+          "ui.virtual.inlay-hint" = {
+            fg = p.muted;
+            bg = p.highlight;
+          };
+          "ui.virtual.whitespace".fg = p.border;
+
+          error.fg = p.red;
+          warning.fg = p.yellow;
+          info.fg = p.blue;
+          hint.fg = p.muted;
+          "diagnostic.error".underline = {
+            color = p.red;
+            style = "curl";
+          };
+          "diagnostic.warning".underline = {
+            color = p.yellow;
+            style = "curl";
+          };
+          "diagnostic.info".underline = {
+            color = p.blue;
+            style = "curl";
+          };
+          "diagnostic.hint".underline = {
+            color = p.muted;
+            style = "curl";
+          };
+          "diagnostic.unnecessary".modifiers = [ "dim" ];
+          "diagnostic.deprecated".modifiers = [ "crossed_out" ];
+
+          "diff.plus".fg = p.green;
+          "diff.minus".fg = p.red;
+          "diff.delta".fg = p.accent;
         };
         languages = {
           language-server = {

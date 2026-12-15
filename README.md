@@ -1,51 +1,48 @@
-# dots
-
-`nix-darwin` + Home Manager configuration for `prometheus` (`aarch64-darwin`), structured with `flake-parts` and `*.mod.nix` auto-discovery.
-
 ```text
 .
-├── flake.nix                         # flake inputs & *.mod.nix discovery
+├── .github/
+│   └── workflows/
+│       └── check.yml
+├── .sops.yaml
+├── flake.nix
 ├── flake.lock
-├── checks.mod.nix                    # nix flake check DAG (lint, lua, python, json)
-├── development.mod.nix               # devShells & flake templates (#rust, #java, #web, #haskell, #lean, #databases, #university)
-├── formatter.mod.nix                 # nixfmt-tree
+├── checks.mod.nix
+├── development.mod.nix
+├── formatter.mod.nix
 ├── statix.toml
-│
 ├── options/
-│   ├── flake-outputs.mod.nix         # typed darwinModules / homeModules exports
-│   ├── preferences.mod.nix           # profile identity, fonts & shared palette
-│   └── unfree.mod.nix                # allowUnfreePredicate helper
-│
+│   ├── flake-outputs.mod.nix
+│   ├── preferences.mod.nix
+│   └── unfree.mod.nix
 ├── hosts/
 │   └── prometheus/
-│       └── prometheus.mod.nix        # host system assembly
-│
-├── modules/                          # nix-darwin system modules
+│       └── prometheus.mod.nix
+├── modules/
 │   ├── cli-tools.mod.nix
-│   ├── darwin-defaults.mod.nix       # macOS defaults, Touch ID sudo, symbolic hotkeys
+│   ├── darwin-defaults.mod.nix
 │   ├── data-tools.mod.nix
 │   ├── development-tools.mod.nix
 │   ├── fonts.mod.nix
-│   ├── helium.mod.nix                # Helium cask + external extensions
+│   ├── helium.mod.nix
 │   ├── home-manager.mod.nix
-│   ├── homebrew.mod.nix              # pinned nix-homebrew engine, taps, brews & casks
+│   ├── homebrew.mod.nix
 │   ├── java.mod.nix
 │   ├── monitoring-tools.mod.nix
-│   ├── nix-gc.mod.nix                # weekly root launchd GC daemon
-│   ├── nix-tools.mod.nix             # nh, nvd activation diff, linters
+│   ├── nix-gc.mod.nix
+│   ├── nix-tools.mod.nix
 │   ├── obs.mod.nix
 │   ├── packages.mod.nix
-│   ├── pi-package.mod.nix            # pi-coding-agent package
-│   └── zen.mod.nix                   # Zen Browser cask + native macOS policies
-│
+│   ├── pi-package.mod.nix
+│   └── zen.mod.nix
 ├── home/
-│   ├── melqtx.mod.nix                # Home Manager profile assembly
-│   └── modules/                      # Home Manager user modules
+│   ├── melqtx.mod.nix
+│   └── modules/
 │       ├── atuin.mod.nix
 │       ├── claude-code.mod.nix
-│       ├── emacs.mod.nix             # Doom Emacs (Org / Org-roam)
+│       ├── daemons.mod.nix
+│       ├── emacs.mod.nix
 │       ├── emacs/doom.d/
-│       ├── fish.mod.nix              # Fish shell + build-time static hooks
+│       ├── fish.mod.nix
 │       ├── hammerspoon.mod.nix
 │       ├── helium.mod.nix
 │       ├── helium/
@@ -53,22 +50,22 @@
 │       ├── helix-app.mod.nix
 │       ├── hx-github-permalink.mod.nix
 │       ├── language-tools.mod.nix
-│       ├── leaf.mod.nix              # Leaf reader + Rex plugin
-│       ├── neovim.mod.nix            # Neovim + hash-gated setup & Nix LSPs
+│       ├── leaf.mod.nix
+│       ├── neovim.mod.nix
 │       ├── neovim/
-│       ├── nix.mod.nix               # rebuild, check-dots, clean-nix, update-dots
+│       ├── nix.mod.nix
 │       ├── nushell.mod.nix
 │       ├── pi.mod.nix
-│       ├── rex.mod.nix               # Rex terminal bindings & CLI wrapper
+│       ├── rex.mod.nix
 │       ├── rex/
-│       ├── starship.mod.nix          # Starship + jj-starship prompt
+│       ├── secrets.mod.nix
+│       ├── starship.mod.nix
 │       ├── sync-pi-setup.mod.nix
 │       ├── syncthing.mod.nix
-│       ├── tooling.mod.nix           # ssh, fzf, ripgrep, broot, yazi, direnv, zoxide
-│       ├── version-control.mod.nix   # Jujutsu, Git, Delta, Mergiraf, Watchman
+│       ├── tooling.mod.nix
+│       ├── version-control.mod.nix
 │       └── zed.mod.nix
-│
-└── templates/                        # standalone project flake templates
+└── templates/
     ├── databases/
     ├── java/
     ├── rust/

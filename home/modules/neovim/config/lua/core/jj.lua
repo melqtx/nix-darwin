@@ -15,6 +15,9 @@ function M.root(buf)
 end
 
 function M.refresh()
+  if vim.fn.executable("jj") ~= 1 then
+    return
+  end
   local buf = vim.api.nvim_get_current_buf()
   local root = M.root(buf)
   vim.b[buf].jj_label = root and M.labels[root] or nil

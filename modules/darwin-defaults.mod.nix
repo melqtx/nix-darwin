@@ -75,6 +75,13 @@
       '';
     in
     {
+      networking.applicationFirewall = {
+        enable = true;
+        enableStealthMode = true;
+        allowSigned = true;
+        allowSignedApp = true;
+      };
+
       security.pam.services.sudo_local = {
         touchIdAuth = true;
         reattach = true;
@@ -191,6 +198,8 @@
         };
 
         SoftwareUpdate.AutomaticallyInstallMacOSUpdates = false;
+
+        trackpad.Clicking = true;
       };
 
       # Create the screenshot target and merge only the symbolic shortcuts we

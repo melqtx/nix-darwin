@@ -16,7 +16,8 @@ in
 
       programs.starship = {
         enable = true;
-        enableFishIntegration = true;
+        # Sourced from a pre-generated static script in fish.mod.nix for faster startup.
+        enableFishIntegration = false;
 
         settings = {
           format = "$directory\${custom.jj}$nix_shell$python$line_break$character";

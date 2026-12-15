@@ -29,6 +29,10 @@ in
           type = str;
           default = "/Users/${config.profile.username}";
         };
+        sshSigningPublicKey = mkOption {
+          type = str;
+          default = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEsMvF8EpeqQfMX2V08SkGm29RnDWMGZcdU7S7FNAGil";
+        };
       };
     };
   };
